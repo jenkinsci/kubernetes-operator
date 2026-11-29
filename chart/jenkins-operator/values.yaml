@@ -116,7 +116,7 @@ jenkins:
   #
   # basePlugins:
   # - name: configuration-as-code
-  #   version: "2148.v9d0c041b_a_13c"
+  #   version: "2151.va_012b_08f3cc4"
   # - name: git
   #   version: "5.11.0"
   # - name: job-dsl

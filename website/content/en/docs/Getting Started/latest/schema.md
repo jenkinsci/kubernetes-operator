@@ -1116,7 +1116,7 @@ More info: <a href="https://kubernetes.io/docs/concepts/storage/volumes">https:/
 <p>BasePlugins contains plugins required by operator
 Defaults to :
 - name: configuration-as-code
-version: &ldquo;2148.v9d0c041b_a_13c&rdquo;
+version: &ldquo;2151.va_012b_08f3cc4&rdquo;
 - name: git
 version: &ldquo;5.11.0&rdquo;
 - name: job-dsl
