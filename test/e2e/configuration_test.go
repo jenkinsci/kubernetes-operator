@@ -26,7 +26,7 @@ const e2e = "e2e"
 // Plugin versions should be the same as in
 // github.com/jenkinsci/kubernetes-operator/pkg/plugins/base_plugins.go
 const (
-	configurationAsCodePlugin           = "configuration-as-code:2148.v9d0c041b_a_13c"
+	configurationAsCodePlugin           = "configuration-as-code:2151.va_012b_08f3cc4"
 	gitPlugin                           = "git:5.11.0"
 	jobDslPlugin                        = "job-dsl:3752.vb_199526b_20c3"
 	kubernetesPlugin                    = "kubernetes:4560.vc25b_83890c34"
