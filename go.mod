@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/bndr/gojenkins v1.2.0
 	github.com/distribution/reference v0.6.0
-	github.com/dlclark/regexp2/v2 v2.13.3
+	github.com/dlclark/regexp2/v2 v2.14.0
 	github.com/go-logr/logr v1.4.4
 	github.com/go-logr/zapr v1.3.0
 	github.com/golang/mock v1.6.0
