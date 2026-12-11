@@ -405,11 +405,11 @@ type JenkinsMaster struct {
 	// +optional
 	// Defaults to :
 	// - name: configuration-as-code
-	// version: "2151.va_012b_08f3cc4"
+	// version: "2153.v419360f1db_66"
 	// - name: git
 	// version: "5.11.0"
 	// - name: job-dsl
-	// version: "3752.vb_199526b_20c3"
+	// version: "3759.v91c1108cc4dd"
 	// - name: kubernetes
 	// version: "4560.vc25b_83890c34"
 	// - name: kubernetes-credentials-provider
