@@ -256,7 +256,7 @@ spec:
               fieldPath: metadata.name
         - name: OPERATOR_NAME
           value: jenkins-operator
-        image: quay.io/jenkins-kubernetes-operator/operator:v0.10.0-beta1
+        image: quay.io/jenkins-kubernetes-operator/operator:v0.10.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
