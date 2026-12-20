@@ -9,7 +9,7 @@ description: >
 
 ## Jenkins image compatibility
 
-Chart 0.10.0 uses the official `jenkins/jenkins:2.580.2-lts` image. Compatibility with the
+Chart 0.10.0 uses the official `jenkins/jenkins:2.580.3-lts` image. Compatibility with the
 Red Hat-provided Jenkins image has not been verified for this release. The earlier report in
 [issue #826](https://github.com/jenkinsci/kubernetes-operator/issues/826) concerns an older
 operator version; it does not establish the compatibility of 0.10.0.

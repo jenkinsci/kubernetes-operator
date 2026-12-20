@@ -57,7 +57,7 @@ Kubernetes native operator which fully manages Jenkins on Kubernetes
 | jenkins.env | list | `[]` |  |
 | jenkins.hostAliases | object | `{}` |  |
 | jenkins.image.repository | string | `"jenkins/jenkins"` |  |
-| jenkins.image.tag | string | `"2.580.2-lts"` |  |
+| jenkins.image.tag | string | `"2.580.3-lts"` |  |
 | jenkins.imagePullPolicy | string | `"Always"` |  |
 | jenkins.imagePullSecrets | list | `[]` |  |
 | jenkins.labels | object | `{}` |  |
@@ -112,7 +112,7 @@ Kubernetes native operator which fully manages Jenkins on Kubernetes
 | operator.affinity | object | `{}` |  |
 | operator.fullnameOverride | string | `""` |  |
 | operator.image.repository | string | `"quay.io/jenkins-kubernetes-operator/operator"` |  |
-| operator.image.tag | string | `"v0.10.0-beta1"` |  |
+| operator.image.tag | string | `"v0.10.0"` |  |
 | operator.imagePullPolicy | string | `"IfNotPresent"` |  |
 | operator.imagePullSecrets | list | `[]` |  |
 | operator.nameOverride | string | `""` |  |
