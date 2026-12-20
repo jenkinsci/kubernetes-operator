@@ -32,8 +32,9 @@ fi
 [[ "$action" == install ]]
 
 if [[ "$mesh" == istio ]]; then
-  helm_mesh install bats-istio-base base --repo https://istio-release.storage.googleapis.com/charts --version "$istio_version" --namespace "$namespace" --create-namespace
-  helm_mesh install bats-istiod istiod --repo https://istio-release.storage.googleapis.com/charts --version "$istio_version" --namespace "$namespace" --wait --timeout=5m
+  istio_chart_repo=https://blob.istio.io/istio-release/charts
+  helm_mesh install bats-istio-base base --repo "$istio_chart_repo" --version "$istio_version" --namespace "$namespace" --create-namespace
+  helm_mesh install bats-istiod istiod --repo "$istio_chart_repo" --version "$istio_version" --namespace "$namespace" --set global.hub=docker.io/istio --wait --timeout=5m
 else
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$mesh_tmp/ca.key" -out "$mesh_tmp/ca.crt" -days 2 -subj /CN=root.linkerd.cluster.local -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign >/dev/null 2>&1
   openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout "$mesh_tmp/issuer.key" -out "$mesh_tmp/issuer.csr" -subj /CN=identity.linkerd.cluster.local >/dev/null 2>&1

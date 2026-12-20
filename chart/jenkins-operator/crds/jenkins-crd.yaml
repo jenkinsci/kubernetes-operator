@@ -166,13 +166,13 @@ spec:
                       BasePlugins contains plugins required by operator
                       Defaults to :
                       - name: configuration-as-code
-                      version: "2151.va_012b_08f3cc4"
+                      version: "2160.v83dd55ee0c65"
                       - name: git
-                      version: "5.11.0"
+                      version: "5.11.1"
                       - name: job-dsl
-                      version: "3752.vb_199526b_20c3"
+                      version: "3759.v91c1108cc4dd"
                       - name: kubernetes
-                      version: "4560.vc25b_83890c34"
+                      version: "4568.v451eb_61b_83ea_"
                       - name: kubernetes-credentials-provider
                       version: "1.324.v5271cd145cb_1"
                       - name: workflow-aggregator

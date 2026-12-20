@@ -26,10 +26,10 @@ const e2e = "e2e"
 // Plugin versions should be the same as in
 // github.com/jenkinsci/kubernetes-operator/pkg/plugins/base_plugins.go
 const (
-	configurationAsCodePlugin           = "configuration-as-code:2151.va_012b_08f3cc4"
-	gitPlugin                           = "git:5.11.0"
-	jobDslPlugin                        = "job-dsl:3752.vb_199526b_20c3"
-	kubernetesPlugin                    = "kubernetes:4560.vc25b_83890c34"
+	configurationAsCodePlugin           = "configuration-as-code:2160.v83dd55ee0c65"
+	gitPlugin                           = "git:5.11.1"
+	jobDslPlugin                        = "job-dsl:3759.v91c1108cc4dd"
+	kubernetesPlugin                    = "kubernetes:4568.v451eb_61b_83ea_"
 	kubernetesCredentialsProviderPlugin = "kubernetes-credentials-provider:1.324.v5271cd145cb_1"
 	// Depends on workflow-job which should be automatically downloaded
 	// Hardcoding the workflow-job version leads to frequent breakage
