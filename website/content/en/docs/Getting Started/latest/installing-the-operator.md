@@ -44,7 +44,7 @@ Chart 0.10.0 uses these defaults:
 | Component | Image |
 |---|---|
 | Operator | `quay.io/jenkins-kubernetes-operator/operator:v0.10.0` |
-| Jenkins | `jenkins/jenkins:2.580.2-lts` |
+| Jenkins | `jenkins/jenkins:2.580.3-lts` |
 | Backup sidecar | `quay.io/jenkins-kubernetes-operator/backup-pvc:v0.5.1` |
 
 The chart version, operator version, Jenkins version, and backup version are independent.
