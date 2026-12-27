@@ -14,9 +14,9 @@ Any plugin working for Jenkins can be installed by the Jenkins Operator.
 
 Pre-installed plugins:
 
-* `configuration-as-code:2160.v83dd55ee0c65`
+* `configuration-as-code:2165.vcf993974c8eb_`
 * `git:5.11.1`
-* `job-dsl:3759.v91c1108cc4dd`
+* `job-dsl:3775.vcb_e6f48888f3`
 * `kubernetes:4568.v451eb_61b_83ea_`
 * `kubernetes-credentials-provider:1.324.v5271cd145cb_1`
 * `workflow-aggregator:608.v67378e9d3db_1`
@@ -51,11 +51,11 @@ spec:
   master:
     basePlugins:
     - name: configuration-as-code
-      version: "2160.v83dd55ee0c65"
+      version: "2165.vcf993974c8eb_"
     - name: git
       version: "5.11.1"
     - name: job-dsl
-      version: "3759.v91c1108cc4dd"
+      version: "3775.vcb_e6f48888f3"
     - name: kubernetes
       version: "4568.v451eb_61b_83ea_"
     - name: kubernetes-credentials-provider
