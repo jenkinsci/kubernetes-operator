@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/jenkinsci/kubernetes-operator/api/v1alpha2"
@@ -60,16 +61,18 @@ func New(k8sClient k8sclient.Client, config v1alpha2.Notification) *SMTP {
 
 func (s SMTP) generateMessage(e event.Event) *gomail.Message {
 	var statusMessage strings.Builder
-	var reasons string
+	var reasons []string
 
 	if s.config.Verbose {
-		reasons = strings.TrimRight(strings.Join(e.Reason.Verbose(), "</li><li>"), "<li>")
+		reasons = e.Reason.Verbose()
 	} else {
-		reasons = strings.TrimRight(strings.Join(e.Reason.Short(), "</li><li>"), "<li>")
+		reasons = e.Reason.Short()
 	}
 
-	statusMessage.WriteString("<ul><li>")
-	statusMessage.WriteString(reasons)
+	statusMessage.WriteString("<ul>")
+	for _, r := range reasons {
+		statusMessage.WriteString("<li>" + html.EscapeString(r) + "</li>")
+	}
 	statusMessage.WriteString("</ul>")
 
 	htmlMessage := fmt.Sprintf(

@@ -43,11 +43,11 @@ func TestGenerateMessages(t *testing.T) {
 		}
 
 		var statusMessage strings.Builder
-		r := strings.TrimRight(strings.Join(e.Reason.Verbose(), "</li><li>"), "<li>")
+		r := strings.Join(e.Reason.Verbose(), "</li><li>")
 
 		statusMessage.WriteString("<ul><li>")
 		statusMessage.WriteString(r)
-		statusMessage.WriteString("</ul>")
+		statusMessage.WriteString("</li></ul>")
 
 		want := s.generateMessage(e)
 
@@ -84,11 +84,11 @@ func TestGenerateMessages(t *testing.T) {
 		}
 
 		var statusMessage strings.Builder
-		r := strings.TrimRight(strings.Join(e.Reason.Verbose(), "</li><li>"), "<li>")
+		r := strings.Join(e.Reason.Verbose(), "</li><li>")
 
 		statusMessage.WriteString("<ul><li>")
 		statusMessage.WriteString(r)
-		statusMessage.WriteString("</ul>")
+		statusMessage.WriteString("</li></ul>")
 
 		want := s.generateMessage(e)
 
@@ -125,11 +125,11 @@ func TestGenerateMessages(t *testing.T) {
 		}
 
 		var statusMessage strings.Builder
-		r := strings.TrimRight(strings.Join(e.Reason.Verbose(), "</li><li>"), "<li>")
+		r := strings.Join(e.Reason.Verbose(), "</li><li>")
 
 		statusMessage.WriteString("<ul><li>")
 		statusMessage.WriteString(r)
-		statusMessage.WriteString("</ul>")
+		statusMessage.WriteString("</li></ul>")
 
 		want := s.generateMessage(e)
 
@@ -166,11 +166,11 @@ func TestGenerateMessages(t *testing.T) {
 		}
 
 		var statusMessage strings.Builder
-		r := strings.TrimRight(strings.Join(e.Reason.Verbose(), "</li><li>"), "<li>")
+		r := strings.Join(e.Reason.Verbose(), "</li><li>")
 
 		statusMessage.WriteString("<ul><li>")
 		statusMessage.WriteString(r)
-		statusMessage.WriteString("</ul>")
+		statusMessage.WriteString("</li></ul>")
 
 		want := s.generateMessage(e)
 
@@ -179,4 +179,37 @@ func TestGenerateMessages(t *testing.T) {
 
 		assert.Equal(t, want, got)
 	})
+}
+
+func TestGenerateMessageReasons(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		verbose bool
+		reasons []string
+		want    string
+	}{
+		{
+			name:    "keeps the end of the last reason",
+			reasons: []string{"EOF on channel nil"},
+			want:    "<ul><li>EOF on channel nil</li></ul>",
+		},
+		{
+			name:    "escapes HTML",
+			reasons: []string{"at Script1.<init>(Script1.groovy:3)"},
+			want:    "<ul><li>at Script1.&lt;init&gt;(Script1.groovy:3)</li></ul>",
+		},
+		{
+			name:    "several verbose reasons",
+			verbose: true,
+			reasons: []string{"first", "/var/lib/kubelet/cgi"},
+			want:    "<ul><li>first</li><li>/var/lib/kubelet/cgi</li></ul>",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			res := reason.NewUndefined(reason.KubernetesSource, tt.reasons)
+			m := MailGun{config: v1alpha2.Notification{Verbose: tt.verbose}}
+
+			assert.Contains(t, m.generateMessage(event.Event{Reason: res}), "<h3>"+tt.want+"</h3>")
+		})
+	}
 }
