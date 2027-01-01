@@ -12,7 +12,6 @@ RESTORE_RETRY_INTERVAL=${RESTORE_RETRY_INTERVAL:-10}
 
 # --> Check if another restore process is running (operator restart/crash)
 TRAP_FILE="/tmp/_restore_${BACKUP_NUMBER}_is_running"
-trap "rm -f ${TRAP_FILE}" SIGINT SIGTERM
 
 for ((i=0; i<RESTORE_RETRY_COUNT; i++)); do
     [[ ! -f "${TRAP_FILE}" ]] && _log "INFO" "[restore] no other process are running, restoring" && break
@@ -23,6 +22,9 @@ done
 # --< Done
 
 _log "INFO" "[restore] restore backup with backup number #${BACKUP_NUMBER}"
+# Set the traps only after the check above, otherwise we could remove the lock of another process
+trap 'rm -f "${TRAP_FILE}"' EXIT
+trap 'exit 1' SIGINT SIGTERM
 touch "${TRAP_FILE}"
 BACKUP_FILE="${BACKUP_DIR}/${BACKUP_NUMBER}"
 
@@ -51,7 +53,5 @@ else
 fi
 
 
-_log "INFO" "[restore] deleting lock file ${TRAP_FILE}"
-test -f "${TRAP_FILE}" && rm -f "${TRAP_FILE}"
 _log "INFO" "[restore] restoring ${BACKUP_NUMBER} Done"
 exit 0
