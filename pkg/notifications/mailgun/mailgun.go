@@ -3,6 +3,7 @@ package mailgun
 import (
 	"context"
 	"fmt"
+	"html"
 	"strings"
 	"time"
 
@@ -69,16 +70,18 @@ func (m MailGun) getStatusColor(logLevel v1alpha2.NotificationLevel) event.Statu
 
 func (m MailGun) generateMessage(event event.Event) string {
 	var statusMessage strings.Builder
-	var reasons string
+	var reasons []string
 
 	if m.config.Verbose {
-		reasons = strings.TrimRight(strings.Join(event.Reason.Verbose(), "</li><li>"), "<li>")
+		reasons = event.Reason.Verbose()
 	} else {
-		reasons = strings.TrimRight(strings.Join(event.Reason.Short(), "</li><li>"), "<li>")
+		reasons = event.Reason.Short()
 	}
 
-	statusMessage.WriteString("<ul><li>")
-	statusMessage.WriteString(reasons)
+	statusMessage.WriteString("<ul>")
+	for _, r := range reasons {
+		statusMessage.WriteString("<li>" + html.EscapeString(r) + "</li>")
+	}
 	statusMessage.WriteString("</ul>")
 
 	statusColor := m.getStatusColor(event.Level)
