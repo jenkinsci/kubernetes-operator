@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	"maps"
 	"slices"
 	"text/template"
 
@@ -337,7 +338,10 @@ func (s *seedJobs) ensureLabelsForSecrets(jenkins v1alpha2.Jenkins) error {
 			}
 
 			if !resources.VerifyIfLabelsAreSet(secret, requiredLabels) {
-				secret.ObjectMeta.Labels = requiredLabels
+				if secret.ObjectMeta.Labels == nil {
+					secret.ObjectMeta.Labels = map[string]string{}
+				}
+				maps.Copy(secret.ObjectMeta.Labels, requiredLabels)
 				if err = s.Client.Update(context.TODO(), secret); err != nil {
 					return stackerr.WithStack(err)
 				}
