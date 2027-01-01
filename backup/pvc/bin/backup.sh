@@ -21,21 +21,26 @@ done
 # --< Done
 
 _log "INFO" "[backup] running backup ${BACKUP_NUMBER}"
-touch "${TRAP_FILE}"
-# create temp dir on the same filesystem with a BACKUP_DIR to be able use atomic mv enstead of copy
-BACKUP_TMP_DIR=$(mktemp -d --tmpdir="${BACKUP_DIR}")
 
 _clean(){
-    test -d "${BACKUP_TMP_DIR}" && rm -fr "${BACKUP_TMP_DIR}"
-    test -f "${TRAP_FILE}" && rm -f "${TRAP_FILE}"
+    # Remove the lock first, removing the temp dir can fail if the volume has a problem
+    rm -f "${TRAP_FILE}"
+    [[ -z "${BACKUP_TMP_DIR}" ]] || rm -fr "${BACKUP_TMP_DIR}"
 }
 
 _trap(){
-    _clean
     _log "ERROR" "[backup] something wrong happened, check the logs"
+    exit 1
 }
 
+# Set the traps only after the check above, otherwise we could remove the lock of another process
+BACKUP_TMP_DIR=""
+trap '_clean' EXIT
 trap '_trap' SIGQUIT SIGINT SIGTERM
+
+touch "${TRAP_FILE}"
+# create temp dir on the same filesystem with a BACKUP_DIR to be able use atomic mv enstead of copy
+BACKUP_TMP_DIR=$(mktemp -d --tmpdir="${BACKUP_DIR}")
 
 # config.xml in a job directory is a config file that shouldn't be backed up
 # config.xml in child directories is state that should. For example-
@@ -53,14 +58,12 @@ elif [[ "$ret" -eq 1 ]]; then
   _log "INFO" "[backup] backup ${BACKUP_NUMBER} was completed with some warnings"
 else
   _log "ERROR" "[backup] backup ${BACKUP_NUMBER} failed with error code: $ret"
-  _clean
   exit "$ret"
 fi
 
 mv "${BACKUP_TMP_DIR}/${BACKUP_NUMBER}.tar.zstd" "${BACKUP_DIR}/${BACKUP_NUMBER}.tar.zstd"
 
 _log "INFO" "[backup] cleaning ${BACKUP_TMP_DIR} and trap file ${TRAP_FILE}"
-_clean
 [[ ! -s ${BACKUP_DIR}/${BACKUP_NUMBER}.tar.zstd ]] && _log "ERROR" "[backup] file '${BACKUP_DIR}/${BACKUP_NUMBER}.tar.zstd' is empty" && exit 1
 
 _log "INFO" "[backup] ${BACKUP_NUMBER} done"
