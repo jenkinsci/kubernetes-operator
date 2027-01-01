@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/jenkinsci/kubernetes-operator/api/v1alpha2"
@@ -140,14 +141,27 @@ func (s Slack) Send(e event.Event) error {
 
 	request, err := http.NewRequest("POST", secretValue, bytes.NewBuffer(slackMessage))
 	if err != nil {
-		return err
+		return withoutURL(err)
 	}
 
 	resp, err := s.httpClient.Do(request)
 	if err != nil {
-		return err
+		return withoutURL(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return errors.Errorf("Invalid response from server: %s", resp.Status)
 	}
 
-	defer func() { _ = resp.Body.Close() }()
 	return nil
+}
+
+// withoutURL drops the URL that net/http adds to its errors, because the Slack webhook URL is a secret.
+func withoutURL(err error) error {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+	return err
 }

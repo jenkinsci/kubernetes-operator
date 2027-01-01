@@ -302,3 +302,73 @@ func TestGenerateMessage(t *testing.T) {
 		assert.Equal(t, event.Phase(phaseField.Value), e.Phase)
 	})
 }
+
+func TestSlack_SendResponse(t *testing.T) {
+	const webhookPath = "/services/webhook-token"
+
+	newServer := func(status int) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(status)
+		}))
+	}
+	send := func(t *testing.T, webhookURL string) error {
+		t.Helper()
+		secret := &corev1.Secret{
+			ObjectMeta: metav1.ObjectMeta{Name: "slack", Namespace: testNamespace},
+			Data:       map[string][]byte{"url": []byte(webhookURL)},
+		}
+		s := New(fake.NewClientBuilder().WithObjects(secret).Build(), v1alpha2.Notification{
+			Slack: &v1alpha2.Slack{
+				WebHookURLSecretKeySelector: v1alpha2.SecretKeySelector{
+					LocalObjectReference: corev1.LocalObjectReference{Name: secret.Name},
+					Key:                  "url",
+				},
+			},
+		}, http.Client{})
+
+		return s.Send(event.Event{
+			Jenkins: v1alpha2.Jenkins{ObjectMeta: metav1.ObjectMeta{Name: testCrName, Namespace: testNamespace}},
+			Phase:   testPhase,
+			Level:   testLevel,
+			Reason:  testReason,
+		})
+	}
+
+	for _, status := range []int{http.StatusOK, http.StatusAccepted, http.StatusNoContent} {
+		t.Run(fmt.Sprintf("accepts %d", status), func(t *testing.T) {
+			server := newServer(status)
+			defer server.Close()
+
+			assert.NoError(t, send(t, server.URL+webhookPath))
+		})
+	}
+
+	for _, status := range []int{http.StatusNotModified, http.StatusNotFound, http.StatusInternalServerError} {
+		t.Run(fmt.Sprintf("rejects %d", status), func(t *testing.T) {
+			server := newServer(status)
+			defer server.Close()
+
+			err := send(t, server.URL+webhookPath)
+
+			assert.ErrorContains(t, err, fmt.Sprintf("%d %s", status, http.StatusText(status)))
+			assert.NotContains(t, fmt.Sprintf("%+v", err), webhookPath)
+		})
+	}
+
+	t.Run("does not expose the webhook URL when the request fails", func(t *testing.T) {
+		server := newServer(http.StatusOK)
+		server.Close()
+
+		err := send(t, server.URL+webhookPath)
+
+		assert.Error(t, err)
+		assert.NotContains(t, fmt.Sprintf("%+v", err), webhookPath)
+	})
+
+	t.Run("does not expose the webhook URL when it is invalid", func(t *testing.T) {
+		err := send(t, "https://slack.invalid"+webhookPath+"\n")
+
+		assert.Error(t, err)
+		assert.NotContains(t, fmt.Sprintf("%+v", err), webhookPath)
+	})
+}
