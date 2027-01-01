@@ -3,6 +3,7 @@ package seedjobs
 import (
 	"context"
 	"fmt"
+	"maps"
 	"testing"
 
 	"github.com/jenkinsci/kubernetes-operator/api/v1alpha2"
@@ -355,6 +356,58 @@ func TestCreateAgentSchedulingMode(t *testing.T) {
 			api.EXPECT().GetNodeSecret(AgentName).Return(agentSecret, nil)
 			reconciler := New(api, configuration.Configuration{Client: k8sClient, Jenkins: j})
 			assert.NoError(t, reconciler.createAgent(api, k8sClient, j, j.Namespace, AgentName))
+		})
+	}
+}
+
+func TestEnsureLabelsForSecrets(t *testing.T) {
+	const credentialID = "deploy-key"
+
+	jenkins := jenkinsCustomResource()
+	jenkins.Spec.SeedJobs[0].JenkinsCredentialType = v1alpha2.BasicSSHCredentialType
+	jenkins.Spec.SeedJobs[0].CredentialID = credentialID
+
+	operatorLabels := resources.BuildLabelsForWatchedResources(*jenkins)
+	operatorLabels[JenkinsCredentialTypeLabelName] = string(v1alpha2.BasicSSHCredentialType)
+
+	for _, tt := range []struct {
+		name     string
+		existing map[string]string
+		kept     map[string]string
+	}{
+		{name: "no labels"},
+		{
+			name:     "keeps labels not managed by the operator",
+			existing: map[string]string{"team": "ci", "app.kubernetes.io/managed-by": "Helm"},
+			kept:     map[string]string{"team": "ci", "app.kubernetes.io/managed-by": "Helm"},
+		},
+		{
+			name:     "corrects a wrong credential type",
+			existing: map[string]string{"team": "ci", JenkinsCredentialTypeLabelName: "usernamePassword"},
+			kept:     map[string]string{"team": "ci"},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			// given
+			ctx := context.TODO()
+			fakeClient := testutil.NewClientBuilder().WithObjects(&corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{Name: credentialID, Namespace: jenkins.Namespace, Labels: tt.existing},
+			}).Build()
+			seedJobsClient := New(nil, configuration.Configuration{Client: fakeClient, Jenkins: jenkins})
+
+			want := map[string]string{}
+			maps.Copy(want, tt.kept)
+			maps.Copy(want, operatorLabels)
+
+			// when
+			err := seedJobsClient.ensureLabelsForSecrets(*jenkins)
+
+			// then
+			assert.NoError(t, err)
+			var secret corev1.Secret
+			err = fakeClient.Get(ctx, types.NamespacedName{Namespace: jenkins.Namespace, Name: credentialID}, &secret)
+			assert.NoError(t, err)
+			assert.Equal(t, want, secret.Labels)
 		})
 	}
 }
